@@ -203,8 +203,14 @@ fi
 	source $BREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 # set up prompt
-PROMPT='
-%2~ ❯ '
+PROMPT='[%n@%m %1~]%# '
+
+# Over SSH the login keychain stays locked, and Claude Code keeps its login
+# there. Unlock it (prompting for the Mac password) only when it is locked.
+if [[ -n $SSH_CONNECTION && $OSTYPE == darwin* ]] &&
+	! security show-keychain-info ~/Library/Keychains/login.keychain-db &>/dev/null; then
+	security unlock-keychain ~/Library/Keychains/login.keychain-db
+fi
 export PATH="$HOME/.local/bin:$PATH"
 
 # Machine-specific settings (per-host tooling, work paths, secrets) live here,
