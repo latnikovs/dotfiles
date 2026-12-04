@@ -205,12 +205,15 @@ fi
 # set up prompt
 PROMPT='[%n@%m %1~]%# '
 
-# Over SSH the login keychain stays locked, and Claude Code keeps its login
-# there. Unlock it (prompting for the Mac password) only when it is locked.
-if [[ -n $SSH_CONNECTION && $OSTYPE == darwin* ]] &&
-	! security show-keychain-info ~/Library/Keychains/login.keychain-db &>/dev/null; then
-	security unlock-keychain ~/Library/Keychains/login.keychain-db
-fi
+# cl: run Claude Code, first unlocking the login keychain if it is locked.
+# Over SSH that keychain stays locked, and Claude Code keeps its login there.
+cl() {
+	local kc=~/Library/Keychains/login.keychain-db
+	if [[ $OSTYPE == darwin* ]] && ! security show-keychain-info $kc &>/dev/null; then
+		security unlock-keychain $kc || return
+	fi
+	claude "$@"
+}
 export PATH="$HOME/.local/bin:$PATH"
 
 # Machine-specific settings (per-host tooling, work paths, secrets) live here,
