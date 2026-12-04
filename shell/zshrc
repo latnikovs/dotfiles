@@ -223,5 +223,43 @@ eval "$(zoxide init zsh)"
 alias zz='z'
 
 # Sleep control
-alias nosleep='sudo pmset -a disablesleep 1'
-alias gosleep='sudo pmset -a disablesleep 0 && pmset sleepnow'
+_sleep_state() { pmset -g | awk '/SleepDisabled/ {print $2}' }
+
+nosleep() {
+  sudo pmset -a disablesleep 1 || return
+  if [[ $(_sleep_state) == 1 ]]; then
+    print -P ""
+    print -P "  %F{yellow}☕  %BStaying awake%b%f"
+    print -P "  %F{240}────────────────────────────────────────%f"
+    print -P "  %F{green}●%f Sleep      %F{red}disabled%f"
+    print -P "  %F{green}●%f Lid close  %F{red}ignored%f"
+    print -P "  %F{green}●%f Persists   %F{yellow}across reboots%f"
+    print -P "  %F{240}────────────────────────────────────────%f"
+    print -P "  %F{240}Don't bag it hot — run %F{cyan}gosleep%F{240} when done%f"
+    print -P ""
+  else
+    print -P "  %F{red}✗ Failed to disable sleep%f" >&2
+    return 1
+  fi
+}
+
+gosleep() {
+  sudo pmset -a disablesleep 0 || return
+  if [[ $(_sleep_state) != 0 ]]; then
+    print -P "  %F{red}✗ Failed to re-enable sleep%f" >&2
+    return 1
+  fi
+  print -P ""
+  print -P "  %F{blue}💤  %BGoing to sleep%b%f"
+  print -P "  %F{240}────────────────────────────────────────%f"
+  print -P "  %F{green}●%f Sleep      %F{green}enabled%f"
+  print -P "  %F{240}────────────────────────────────────────%f"
+  local i
+  for i in 3 2 1; do
+    print -Pn "\r  %F{240}Sleeping in %F{cyan}%B$i%b%F{240}…  (Ctrl-C to stay awake)%f"
+    sleep 1 || { print; return 130 }
+  done
+  print -P "\r  %F{blue}Good night 🌙%f                                  "
+  print ""
+  pmset sleepnow >/dev/null
+}
