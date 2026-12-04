@@ -221,3 +221,7 @@ eval "$(zoxide init zsh)"
 # There is no `zi` alias here on purpose — zoxide's init already defines zi as a
 # function, so `alias zi='zi'` would expand straight back to it and do nothing.
 alias zz='z'
+
+# Sleep control
+alias nosleep='sudo pmset -a disablesleep 1'
+alias gosleep='sudo pmset -a disablesleep 0 && pmset sleepnow'
