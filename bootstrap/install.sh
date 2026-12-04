@@ -27,7 +27,7 @@ install_macos_deps() {
   # its plugins come from Homebrew too; docker-credential-helper supplies
   # docker-credential-osxkeychain, without which every registry pull fails.
   # Plugin dirs are wired up by configure_docker_plugins.
-  local packages=(neovim ripgrep fd node tmux tree-sitter-cli gopass yazi lazygit btop zoxide git-delta direnv fzf zsh-autosuggestions fzf-tab bat eza colima docker docker-compose docker-buildx docker-credential-helper)
+  local packages=(neovim ripgrep fd node tmux tree-sitter-cli gopass lazygit zoxide git-delta direnv fzf zsh-autosuggestions fzf-tab bat eza colima docker docker-compose docker-buildx docker-credential-helper)
   local missing=()
   local pkg
 
@@ -98,7 +98,7 @@ install_tpm() {
 # Wire delta into git's global config. This writes ~/.gitconfig (a machine-owned
 # file this repo does not track), so it is imperative rather than symlinked.
 # The pager is the delta.sh wrapper (symlinked below) rather than delta itself,
-# so diffs follow the OS appearance (Latte/Macchiato) the way kitty and btop do;
+# so diffs follow the OS appearance (Latte/Macchiato) the way kitty does;
 # delta's own auto-detection fails whenever its output is a pipe. $HOME is quoted
 # so git's shell expands it at run time instead of this script baking in a path.
 configure_delta() {
@@ -186,55 +186,6 @@ configure_git_hooks() {
 
   git -C "$ROOT_DIR" config --local core.hooksPath "$ROOT_DIR/hooks"
   echo "Git hooks enabled: core.hooksPath -> $ROOT_DIR/hooks"
-}
-
-install_yazi_flavors() {
-  local flavors=(956MB/vscode-dark-modern 956MB/vscode-light-modern)
-
-  if ! has_cmd ya; then
-    echo "Skipping Yazi flavors: 'ya' is not installed"
-    return
-  fi
-
-  if ! has_cmd git; then
-    echo "Skipping Yazi flavors: 'git' is not installed"
-    return
-  fi
-
-  local installed
-  installed="$(ya pkg list 2>/dev/null || true)"
-
-  local flavor
-  for flavor in "${flavors[@]}"; do
-    if printf '%s\n' "$installed" | grep -qF "$flavor"; then
-      echo "Yazi flavor already added: $flavor"
-    else
-      echo "Adding Yazi flavor: $flavor"
-      ya pkg add "$flavor"
-    fi
-  done
-
-  # Restores anything recorded in package.toml but missing on disk,
-  # e.g. on a fresh machine where only package.toml was checked out.
-  ya pkg install
-
-  # 'ya pkg add/install' reports success even when a package does not exist,
-  # deploying nothing; verify the flavors theme.toml references really landed.
-  local missing=()
-  for flavor in "${flavors[@]}"; do
-    local dir="$ROOT_DIR/terminal/yazi/flavors/${flavor##*/}.yazi"
-    if [ ! -f "$dir/flavor.toml" ]; then
-      missing+=("$flavor")
-    fi
-  done
-
-  if [ "${#missing[@]}" -gt 0 ]; then
-    echo "Error: Yazi flavors failed to install: ${missing[*]}"
-    echo "Expected flavor.toml under $ROOT_DIR/terminal/yazi/flavors/"
-    exit 1
-  fi
-
-  echo "Yazi flavors installed: ${flavors[*]}"
 }
 
 # Copy once and never touch again, for configs the app itself rewrites. A
@@ -330,7 +281,7 @@ if [ "$(uname -s)" = "Darwin" ]; then
   # symlink. Linking would therefore be undone every run — each bootstrap would
   # find a real file, back it up (.bak.N pile-up) and reset Karabiner to this
   # minimal seed. So the repo file is a one-time seed and the live config, once
-  # Karabiner owns it, is left alone. Same rationale as btop.conf below.
+  # Karabiner owns it, is left alone.
   seed_dotfile "$ROOT_DIR/karabiner/karabiner.json" "$HOME/.config/karabiner/karabiner.json" "karabiner config"
   # lazygit stores its config under Application Support on macOS, not ~/.config.
   link_dotfile "$ROOT_DIR/terminal/lazygit/config.yml" "$HOME/Library/Application Support/lazygit/config.yml" "lazygit config"
@@ -339,29 +290,16 @@ link_dotfile "$ROOT_DIR/terminal/tmux/tmux.conf" "$HOME/.tmux.conf" "tmux.conf"
 # The status bar calls these by absolute path, so they need a stable home that
 # does not depend on where this repo is checked out.
 link_dotfile "$ROOT_DIR/terminal/tmux/scripts" "$HOME/.tmux/scripts" "tmux status scripts"
-link_dotfile "$ROOT_DIR/terminal/yazi" "$HOME/.config/yazi" "yazi"
 link_dotfile "$ROOT_DIR/terminal/kitty" "$HOME/.config/kitty" "kitty"
 # The delta wrapper is referenced by git's core.pager and lazygit by absolute
 # path, so it needs a stable home independent of where this repo is checked out.
 link_dotfile "$ROOT_DIR/terminal/delta/delta.sh" "$HOME/.config/delta/delta.sh" "delta wrapper"
-
-# btop persists its own settings: change a box or a sort in the TUI and it
-# rewrites btop.conf on exit. So the live config is seeded rather than linked —
-# linking it would mean merely using btop leaves the repo dirty. Only the pieces
-# btop never writes to are symlinked. Edit btop.conf.default to change what a
-# fresh machine starts with; an existing btop.conf is deliberately never
-# overwritten.
-seed_dotfile "$ROOT_DIR/terminal/btop/btop.conf.default" "$HOME/.config/btop/btop.conf" "btop config"
-link_dotfile "$ROOT_DIR/terminal/btop/themes-latte" "$HOME/.config/btop/themes-latte" "btop latte theme"
-link_dotfile "$ROOT_DIR/terminal/btop/themes-macchiato" "$HOME/.config/btop/themes-macchiato" "btop macchiato theme"
-link_dotfile "$ROOT_DIR/terminal/btop/launch.sh" "$HOME/.config/btop/launch.sh" "btop launcher"
 
 install_macos_deps
 install_tpm
 configure_delta
 configure_docker_plugins
 configure_git_hooks
-install_yazi_flavors
 
 if has_cmd nvim; then
   echo "Bootstrapping Neovim plugins..."

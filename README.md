@@ -1,19 +1,19 @@
 # dotfiles
 
-Personal macOS development environment — Neovim, kitty, tmux, yazi, aerospace,
+Personal macOS development environment — Neovim, kitty, tmux, aerospace,
 lazygit and delta, themed with Catppuccin that follows the system light/dark
 appearance. Linux is partially supported: the shell, editors and terminal
 configs work, but the Homebrew casks and a few paths are macOS-only.
 
 ## Design principles
 
-- **One appearance, everywhere.** kitty, tmux, btop, delta and yazi all resolve
+- **One appearance, everywhere.** kitty, tmux and delta all resolve
   light vs. dark from a single source of truth — the macOS appearance, read by
   `terminal/tmux/scripts/flavor.sh`. Catppuccin Latte in light mode, Macchiato
   in dark, in lockstep. Nothing themes itself independently.
 - **Link vs. seed.** Configs an app never rewrites are **symlinked**, so edits
-  flow both ways. Configs an app rewrites itself — `btop.conf`,
-  `karabiner.json` — are **seeded** once and then left alone, so merely using
+  flow both ways. Configs an app rewrites itself — `karabiner.json` —
+  are **seeded** once and then left alone, so merely using
   the app never dirties the repo.
 - **Machine-local escape hatch.** The shared `~/.zshrc` sources an untracked
   `~/.zshrc.local` for per-host paths, tooling and secrets. Nothing
@@ -41,8 +41,6 @@ plugins. Re-run it any time; it is idempotent.
 | Zsh | `shell/zshrc` | `~/.zshrc` | link (+ `~/.zshrc.local`) |
 | kitty | `terminal/kitty` | `~/.config/kitty` | link |
 | tmux | `terminal/tmux/tmux.conf`, `…/scripts` | `~/.tmux.conf`, `~/.tmux/scripts` | link |
-| yazi | `terminal/yazi` | `~/.config/yazi` | link |
-| btop | `terminal/btop` | `~/.config/btop` | seed config, link themes + launcher |
 | delta | `terminal/delta/delta.sh` | `~/.config/delta/delta.sh` | link |
 | lazygit | `terminal/lazygit/config.yml` | `~/Library/Application Support/lazygit/config.yml` | link (macOS) |
 | aerospace | `aerospace/aerospace.toml` | `~/.aerospace.toml` | link (macOS) |
@@ -57,7 +55,7 @@ and is not the expected symlink, it is moved to `*.bak` first.
 `install.sh` installs, via Homebrew:
 
 - **Formulae:** `neovim`, `ripgrep`, `fd`, `node`, `tmux`, `tree-sitter-cli`,
-  `gopass`, `yazi`, `lazygit`, `btop`, `zoxide`, `git-delta`, `direnv`, `fzf`,
+  `gopass`, `lazygit`, `zoxide`, `git-delta`, `direnv`, `fzf`,
   `zsh-autosuggestions`
 - **Casks:** `font-jetbrains-mono-nerd-font`, `kitty`, `aerospace`,
   `karabiner-elements`
@@ -67,7 +65,7 @@ and is not the expected symlink, it is moved to `*.bak` first.
 delta is the pager for both CLI git and lazygit. delta only auto-detects
 light/dark when writing to a TTY, and fails in a pipe (notably lazygit's diff
 pane), so a small wrapper — `terminal/delta/delta.sh` — forces `--light` /
-`--dark` from the same `flavor.sh` probe kitty and btop use. The bootstrap
+`--dark` from the same `flavor.sh` probe kitty uses. The bootstrap
 points `core.pager`, `interactive.diffFilter` and lazygit's pager at that
 wrapper, and sets `navigate`, `zdiff3` conflicts and `colorMoved`.
 
@@ -112,23 +110,6 @@ The generator derives the tab bar rather than hardcoding it, picking both
 `active_tab_foreground` and `inactive_tab_foreground` by WCAG contrast: the
 palette's dim slot is unreadable on dark themes, and the accent is dark in Latte
 but light in Macchiato, so no single fixed choice works for both.
-
-## Yazi
-
-Config lives in `terminal/yazi` (`yazi.toml`, `theme.toml`).
-
-Flavors are managed as Yazi packages and recorded in `terminal/yazi/package.toml`,
-which is committed; the downloaded package files under `terminal/yazi/flavors/`
-are gitignored and restored by the installer via `ya pkg install`.
-
-The active flavors follow the terminal's dark/light mode:
-
-- dark: `vscode-dark-modern` (`956MB/vscode-dark-modern`)
-- light: `vscode-light-modern` (`956MB/vscode-light-modern`)
-
-To add another flavor, run `ya pkg add <owner>/<repo>`, add it to the `flavors`
-list in `bootstrap/install.sh`, reference it in `terminal/yazi/theme.toml`, and
-commit the updated `package.toml`.
 
 ## Nerd Font (required)
 
@@ -447,6 +428,3 @@ Then, in a normal `nvim` session:
 - `remote_clipboard.lua` — OSC 52 yank, so `y` reaches the local clipboard
   from an SSH or tmux session.
 - `keymaps.lua` — `<leader>yp` yanks the current `path:line`.
-
-`lua/plugins/example.lua` is the starter's commented reference file, kept as a
-cookbook for adding plugin specs.

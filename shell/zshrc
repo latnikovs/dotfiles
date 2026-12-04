@@ -63,7 +63,6 @@ alias vim='nvim'
 alias ls='eza --icons=auto --group-directories-first'
 alias ll='eza --icons=auto --group-directories-first --long --git'
 alias la='eza --icons=auto --group-directories-first --long --all --git'
-alias lt='eza --icons=auto --tree --level=2'
 
 # Open manpages in nvim
 export MANPAGER='nvim +Man!'
@@ -98,23 +97,6 @@ function td() {
 		# dropping back to a shell that only exists to have launched tmux.
 		exec tmux attach -t "=$session"
 	fi
-}
-
-# btop reads its theme once at startup and cannot follow the OS on its own.
-# launch.sh picks the flavour; tmux's prefix+b popup calls the same script, so
-# both routes agree. See the script for why it is not a function.
-function btop() { "$HOME/.config/btop/launch.sh" "$@" }
-
-# yazi, but cd's to wherever you navigated on exit — the upstream wrapper.
-# A function, not an alias: only a function can cd the calling shell.
-# Quit with q to keep the directory, Q to leave $PWD alone.
-function y() {
-	local tmp cwd
-	tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
-	command yazi "$@" --cwd-file="$tmp"
-	IFS= read -r -d '' cwd < "$tmp"
-	[ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd"
-	command rm -f -- "$tmp"
 }
 
 # vi mode
