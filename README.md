@@ -11,10 +11,8 @@ configs work, but the Homebrew casks and a few paths are macOS-only.
   light vs. dark from a single source of truth — the macOS appearance, read by
   `terminal/tmux/scripts/flavor.sh`. Catppuccin Latte in light mode, Macchiato
   in dark, in lockstep. Nothing themes itself independently.
-- **Link vs. seed.** Configs an app never rewrites are **symlinked**, so edits
-  flow both ways. Configs an app rewrites itself — `karabiner.json` —
-  are **seeded** once and then left alone, so merely using
-  the app never dirties the repo.
+- **Symlinked configs.** Managed configs are **symlinked** into the repo,
+  so edits flow both ways.
 - **Machine-local escape hatch.** The shared `~/.zshrc` sources an untracked
   `~/.zshrc.local` for per-host paths, tooling and secrets. Nothing
   machine-specific is committed.
@@ -44,7 +42,6 @@ plugins. Re-run it any time; it is idempotent.
 | delta | `terminal/delta/delta.sh` | `~/.config/delta/delta.sh` | link |
 | lazygit | `terminal/lazygit/config.yml` | `~/Library/Application Support/lazygit/config.yml` | link (macOS) |
 | aerospace | `aerospace/aerospace.toml` | `~/.aerospace.toml` | link (macOS) |
-| karabiner | `karabiner/karabiner.json` | `~/.config/karabiner/karabiner.json` | seed (macOS) |
 
 Git config is not symlinked — the bootstrap sets delta-related keys directly in
 `~/.gitconfig` (see [git + delta](#git--delta)). If a link target already exists
@@ -57,8 +54,7 @@ and is not the expected symlink, it is moved to `*.bak` first.
 - **Formulae:** `neovim`, `ripgrep`, `fd`, `node`, `tmux`, `tree-sitter-cli`,
   `gopass`, `lazygit`, `zoxide`, `git-delta`, `direnv`, `fzf`,
   `zsh-autosuggestions`
-- **Casks:** `font-jetbrains-mono-nerd-font`, `kitty`, `aerospace`,
-  `karabiner-elements`
+- **Casks:** `font-jetbrains-mono-nerd-font`, `kitty`, `aerospace`
 
 ## git + delta
 

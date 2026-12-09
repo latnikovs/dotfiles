@@ -65,13 +65,6 @@ install_macos_deps() {
     echo "Aerospace already installed: nikitabobko/tap/aerospace"
   fi
 
-  if ! brew list --cask karabiner-elements >/dev/null 2>&1; then
-    echo "Installing Karabiner-Elements cask: karabiner-elements"
-    brew install --cask karabiner-elements
-  else
-    echo "Karabiner-Elements already installed: karabiner-elements"
-  fi
-
   if ! xcode-select -p >/dev/null 2>&1; then
     echo "Xcode Command Line Tools are required for some builds."
     echo "Run: xcode-select --install"
@@ -188,30 +181,6 @@ configure_git_hooks() {
   echo "Git hooks enabled: core.hooksPath -> $ROOT_DIR/hooks"
 }
 
-# Copy once and never touch again, for configs the app itself rewrites. A
-# symlink into the repo would mean the app dirties the working tree just by
-# being used, so these get seeded and then belong to the machine.
-seed_dotfile() {
-  local src="$1"
-  local dest="$2"
-  local label="$3"
-
-  if [ ! -e "$src" ]; then
-    echo "Error: $label template not found at $src"
-    exit 1
-  fi
-
-  if [ -e "$dest" ] || [ -L "$dest" ]; then
-    echo "$label already present, leaving it alone: $dest"
-    return
-  fi
-
-  mkdir -p "$(dirname "$dest")"
-  cp "$src" "$dest"
-  echo "Seeded $label:"
-  echo "  $dest (from $src)"
-}
-
 link_dotfile() {
   local src="$1"
   local dest="$2"
@@ -276,13 +245,6 @@ if [ "$(uname -s)" = "Darwin" ]; then
   fi
 
   link_dotfile "$ROOT_DIR/aerospace/aerospace.toml" "$HOME/.aerospace.toml" "aerospace"
-  # Karabiner-Elements rewrites its config on launch: it reads the file, expands
-  # it (device settings, defaults) and writes back a regular file, replacing any
-  # symlink. Linking would therefore be undone every run — each bootstrap would
-  # find a real file, back it up (.bak.N pile-up) and reset Karabiner to this
-  # minimal seed. So the repo file is a one-time seed and the live config, once
-  # Karabiner owns it, is left alone.
-  seed_dotfile "$ROOT_DIR/karabiner/karabiner.json" "$HOME/.config/karabiner/karabiner.json" "karabiner config"
   # lazygit stores its config under Application Support on macOS, not ~/.config.
   link_dotfile "$ROOT_DIR/terminal/lazygit/config.yml" "$HOME/Library/Application Support/lazygit/config.yml" "lazygit config"
 fi
